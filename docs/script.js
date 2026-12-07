@@ -3,6 +3,16 @@ document.documentElement.classList.add("js");
 document.addEventListener("DOMContentLoaded", function () {
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  var announce = document.querySelector(".announce");
+  if (announce) {
+    var announceClose = announce.querySelector(".announce-close");
+    if (announceClose) {
+      announceClose.addEventListener("click", function () {
+        announce.parentNode.removeChild(announce);
+      });
+    }
+  }
+
   var revealed = document.querySelectorAll("[data-reveal]");
   function show(element) {
     var delay = Number(element.getAttribute("data-delay")) || 0;

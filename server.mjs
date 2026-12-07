@@ -859,6 +859,7 @@ try {
 
 const HANDLER_INCLUDES = {
   script_scan: ['_scan'],
+  script_validate: ['_lint'],
   import_rbxm: ['_scan'],
   raycast: ['_geometry'],
   spatial_query: ['_geometry'],

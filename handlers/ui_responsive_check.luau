@@ -164,6 +164,23 @@ local function hasText(item)
 	return (item:IsA("TextLabel") or item:IsA("TextButton") or item:IsA("TextBox")) and item.Text ~= ""
 end
 
+-- UIPageLayout parks every page but the current one off the screen on purpose, so those are not overflow.
+local function parkedByPageLayout(item)
+	local parent = item.Parent
+
+	if not parent then
+		return false
+	end
+
+	for _, child in ipairs(parent:GetChildren()) do
+		if child:IsA("UIPageLayout") then
+			return true
+		end
+	end
+
+	return false
+end
+
 local function checkDevice(device)
 	if emulator then
 		simulator:SetDeviceAsync(device.deviceId)
@@ -211,7 +228,7 @@ local function checkDevice(device)
 			local size = item.AbsoluteSize
 			local position = item.AbsolutePosition - origin
 
-			if not insideScrolling(item) and (position.X < -2 or position.Y < -2 or position.X + size.X > device.width + 2 or position.Y + size.Y > height + 2) then
+			if not insideScrolling(item) and not parkedByPageLayout(item) and (position.X < -2 or position.Y < -2 or position.X + size.X > device.width + 2 or position.Y + size.Y > height + 2) then
 				table.insert(found.outside, relativeName(item))
 			end
 

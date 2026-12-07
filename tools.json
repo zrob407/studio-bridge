@@ -547,17 +547,29 @@
     },
     {
       "name": "script_validate",
-      "description": "Check Luau syntax of a script (by path) or of a source string, without running it.",
+      "description": "Check Luau syntax without running the code, and flag legacy APIs to modernize. Pass path or source for one script, or root to check every script under a subtree (reports the scripts with syntax errors first). A syntax error gives the line, the message and the offending line; warnings name each deprecated call (wait/spawn/delay, Body movers, :Remove(), Humanoid:LoadAnimation, lowercase :connect, tick(), FilteringEnabled, Instance.new with a parent arg) and its modern replacement.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "path": {
             "type": "string",
-            "description": "Script path."
+            "description": "Script path (one script)."
           },
           "source": {
             "type": "string",
-            "description": "Source to check instead of a path."
+            "description": "Source to check instead of a path (one script)."
+          },
+          "root": {
+            "type": "string",
+            "description": "Check every script under this instance instead of one script."
+          },
+          "warnings": {
+            "type": "boolean",
+            "description": "Include modernization warnings (default true). Set false for syntax only."
+          },
+          "max_scripts": {
+            "type": "number",
+            "description": "With root, the most scripts to check (default 200)."
           },
           "studio": {
             "type": "string",
@@ -1075,7 +1087,7 @@
     },
     {
       "name": "ui_check",
-      "description": "Check the on-screen GUI of a running play session for layout problems: off-screen or clipped elements, overlapping buttons and text, text that does not fit, small text, small touch targets, zero-size elements and low text contrast. Runs in the player client automatically, at the current viewport size (so start a play session first).",
+      "description": "Check the on-screen GUI of a running play session for layout problems: off-screen or clipped elements, overlapping buttons and text, text that does not fit, small text, small touch targets, zero-size elements, low text contrast, TextScaled with no UITextSizeConstraint, and UIFlexItem that has no effect. Layout-aware: overlaps between siblings arranged by a UIListLayout/UIGridLayout/UITableLayout are not flagged, and UIPageLayout pages parked off-screen are not flagged. Runs in the player client automatically, at the current viewport size (so start a play session first).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2344,7 +2356,7 @@
     },
     {
       "name": "audio_manage",
-      "description": "Sounds in the place. list: sounds with id, volume, speed, looping, rolloff and group. create: a Sound with an asset id and properties. set: change properties, scale the volume or assign a SoundGroup on many sounds (by paths, or by root and a name filter). group: create a SoundGroup and optionally assign sounds to it. effect: add a reverb, echo, equalizer or other SoundEffect to a Sound or SoundGroup. remap: replace SoundIds using a map of old id to new id (dryRun to preview). play, pause, resume and stop: preview the sounds in the editor (seconds stops a play after that long).",
+      "description": "Sounds and the current graph-based audio API (AudioPlayer/AudioEmitter/AudioListener/AudioFader wired with Wire). list: Sounds and AudioPlayers with id, volume, speed, looping, and whether a player's output is wired. create: a Sound, or any audio class (pass class, e.g. AudioPlayer, AudioFader, AudioEmitter, AudioReverb). wire: connect one audio instance's output pin to another's input pin with a Wire. graph: build a ready-to-play AudioPlayer -> AudioFader -> output chain in one call (mode 2d uses AudioDeviceOutput, mode 3d uses an AudioEmitter at a part). set: change properties, scale the volume or assign a SoundGroup on many Sounds. group: create a SoundGroup and optionally assign Sounds. effect: add a legacy SoundEffect to a Sound or SoundGroup (new-API effects are made with create + wire). remap: replace SoundIds via a map (dryRun to preview). play and stop: preview Sounds and AudioPlayers (seconds stops a play after that long). pause and resume: Sounds only.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2353,6 +2365,8 @@
             "enum": [
               "list",
               "create",
+              "wire",
+              "graph",
               "set",
               "group",
               "effect",
@@ -2362,6 +2376,46 @@
               "resume",
               "stop"
             ]
+          },
+          "class": {
+            "type": "string",
+            "description": "create: the class to make (default Sound). Any audio class works, e.g. AudioPlayer, AudioEmitter, AudioListener, AudioFader, AudioDeviceOutput, AudioReverb, AudioEqualizer."
+          },
+          "volume": {
+            "type": "number",
+            "description": "create/graph: initial Volume for a Sound, AudioPlayer or AudioFader."
+          },
+          "looped": {
+            "type": "boolean",
+            "description": "graph: loop the AudioPlayer."
+          },
+          "source": {
+            "type": "string",
+            "description": "wire: the instance whose output pin is the source."
+          },
+          "target": {
+            "type": "string",
+            "description": "wire: the instance whose input pin is the target."
+          },
+          "source_pin": {
+            "type": "string",
+            "description": "wire: source pin name (default Output)."
+          },
+          "target_pin": {
+            "type": "string",
+            "description": "wire: target pin name (default Input)."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "2d",
+              "3d"
+            ],
+            "description": "graph: 2d routes to an AudioDeviceOutput, 3d to an AudioEmitter (default 2d)."
+          },
+          "emitter": {
+            "type": "string",
+            "description": "graph mode 3d: a part or attachment the AudioEmitter plays from."
           },
           "root": {
             "type": "string",

@@ -87,6 +87,22 @@ local function backgroundOf(gui)
 	return nil
 end
 
+-- True when a container holds a layout of the given class. All of UIListLayout/UIGridLayout/
+-- UIPageLayout/UITableLayout share the base UIGridStyleLayout, so that catches any of them.
+local function hasLayout(container, className)
+	if not container then
+		return false
+	end
+
+	for _, child in ipairs(container:GetChildren()) do
+		if child:IsA(className) then
+			return true
+		end
+	end
+
+	return false
+end
+
 local findings = {}
 local counts = {error = 0, warning = 0}
 
@@ -111,10 +127,12 @@ for _, gui in ipairs(root:GetDescendants()) do
 		local isText = gui:IsA("TextLabel") or gui:IsA("TextButton") or gui:IsA("TextBox")
 		local hasText = isText and gui.Text ~= ""
 		local visibleBackground = gui.BackgroundTransparency < 1
+		-- UIPageLayout parks every page but the current one off-screen on purpose, so skip the off-screen checks there.
+		local pageManaged = hasLayout(gui.Parent, "UIPageLayout")
 
 		if (hasText or visibleBackground or gui:IsA("ImageLabel") or gui:IsA("ImageButton")) and (size.X <= 0 or size.Y <= 0) then
 			report("warning", gui, "has zero size, so nothing is drawn")
-		elseif size.X > 0 and size.Y > 0 and not isClipped(gui) then
+		elseif size.X > 0 and size.Y > 0 and not isClipped(gui) and not pageManaged then
 			if bottomRight.X <= 0 or bottomRight.Y <= 0 or topLeft.X >= viewport.X or topLeft.Y >= viewport.Y then
 				report("error", gui, "is completely off-screen")
 			else
@@ -135,6 +153,10 @@ for _, gui in ipairs(root:GetDescendants()) do
 				report("warning", gui, "text does not fit inside the element")
 			end
 
+			if gui.TextScaled and not gui:FindFirstChildOfClass("UITextSizeConstraint") then
+				report("warning", gui, "TextScaled with no UITextSizeConstraint, so text size is unbounded across screen sizes")
+			end
+
 			local background = backgroundOf(gui)
 
 			if background then
@@ -152,7 +174,7 @@ for _, gui in ipairs(root:GetDescendants()) do
 		end
 
 		if (gui:IsA("GuiButton") or hasText) and size.X > 0 and size.Y > 0 and #elements < MAX_OVERLAP_ELEMENTS then
-			table.insert(elements, {gui = gui, min = topLeft, max = bottomRight})
+			table.insert(elements, {gui = gui, min = topLeft, max = bottomRight, parent = gui.Parent, managed = hasLayout(gui.Parent, "UIGridStyleLayout")})
 		end
 	end
 end
@@ -162,7 +184,8 @@ for first = 1, #elements do
 		local a = elements[first]
 		local b = elements[second]
 
-		if not a.gui:IsDescendantOf(b.gui) and not b.gui:IsDescendantOf(a.gui) then
+		-- Siblings arranged by a layout are placed on purpose, so an overlap reading there is not a bug.
+		if not a.gui:IsDescendantOf(b.gui) and not b.gui:IsDescendantOf(a.gui) and not (a.parent == b.parent and a.managed) then
 			local width = math.min(a.max.X, b.max.X) - math.max(a.min.X, b.min.X)
 			local height = math.min(a.max.Y, b.max.Y) - math.max(a.min.Y, b.min.Y)
 
@@ -173,6 +196,18 @@ for first = 1, #elements do
 					report("warning", a.gui, "overlaps " .. pathOf(b.gui))
 				end
 			end
+		end
+	end
+end
+
+-- A UIFlexItem only does anything when the element it sits in is laid out by a UIListLayout one level up.
+for _, item in ipairs(root:GetDescendants()) do
+	if item:IsA("UIFlexItem") then
+		local host = item.Parent
+		local container = if host then host.Parent else nil
+
+		if not hasLayout(container, "UIListLayout") then
+			report("warning", item, "UIFlexItem has no effect: its element is not inside a UIListLayout")
 		end
 	end
 end

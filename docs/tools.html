@@ -20,10 +20,17 @@
 <div class="ambient" aria-hidden="true"><div class="orb a"></div><div class="orb b"></div><div class="wash"></div></div>
 <div class="progress" aria-hidden="true"><i></i></div>
 <button class="totop" type="button" aria-label="Back to top">&uarr;</button>
+<div class="announce" role="region" aria-label="Site announcement">
+<div class="wrap">
+<span class="tag">New in v0.6.14</span>
+<p>Sharper free tools: script checks flag outdated Luau and pinpoint syntax errors, audio tools understand Roblox's new audio API, and UI checks read flexbox and layouts. <a href="changelog.html#v0-6-14">See what changed &rarr;</a></p>
+<button class="announce-close" type="button" aria-label="Dismiss announcement">&times;</button>
+</div>
+</div>
 <header class="site">
 <div class="wrap">
-<a class="brand" href="index.html"><img src="logo-128.png" alt="" width="34" height="34">Studio Bridge <span class="ver">v0.6.13</span></a>
-<nav class="main" aria-label="Main"><a href="index.html">Home</a><a href="install.html">Install</a><a href="tools.html" aria-current="page">Tools</a><a href="compare.html">Compare</a><a href="pro.html" class="pro-link">Pro</a><a href="changelog.html">Changelog</a><a href="license.html">License</a><a class="gh" href="https://github.com/zrob407/studio-bridge"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></nav>
+<a class="brand" href="index.html"><img src="logo-128.png" alt="" width="34" height="34">Studio Bridge <span class="ver">v0.6.14</span></a>
+<nav class="main" aria-label="Main"><a href="index.html">Home</a><a href="install.html">Install</a><a href="tools.html" aria-current="page">Tools</a><a href="compare.html">Compare</a><a href="pro.html" class="pro-link">Pro</a><a href="changelog.html">Changelog</a><a href="license.html">License</a><a href="privacy.html">Privacy</a><a class="gh" href="https://github.com/zrob407/studio-bridge"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></nav>
 </div>
 </header>
 <main>
@@ -60,7 +67,7 @@
 <li><code>script_set</code><span>Replace the whole source of an existing script.</span></li>
 <li><code>script_edit</code><span>Apply line edits to a script.</span></li>
 <li><code>script_search</code><span>Search script sources (default whole game) for text.</span></li>
-<li><code>script_validate</code><span>Check Luau syntax of a script (by path) or of a source string, without running it.</span></li>
+<li><code>script_validate</code><span>Check Luau syntax without running the code, and flag legacy APIs to modernize.</span></li>
 <li><code>selection_get</code><span>List what is currently selected in Studio (use it when the user says &quot;this&quot; or &quot;the selected one&quot;).</span></li>
 <li><code>selection_set</code><span>Select instances in Studio so the user can see them (an empty list clears the selection).</span></li>
 <li><code>logs_get</code><span>Read the Output log of a Studio window.</span></li>
@@ -134,7 +141,7 @@
 <li><code>animation_pose</code><span>Pose a rig from a KeyframeSequence at a time (interpolating between keyframes) by setting its Motor6D transforms, so you can take a screenshot of the result; or reset...</span></li>
 <li><code>animation_play</code><span>Preview a KeyframeSequence on a rig in the edit window by driving its Motor6D joints over time.</span></li>
 <li><code>animation_ids</code><span>Animation instances and their AnimationIds.</span></li>
-<li><code>audio_manage</code><span>Sounds in the place.</span></li>
+<li><code>audio_manage</code><span>Sounds and the current graph-based audio API (AudioPlayer/AudioEmitter/AudioListener/AudioFader wired with Wire).</span></li>
 <li><code>audio_report</code><span>Scan Sound instances: missing SoundId, volume 0 or above 5, sounds set to Playing, and SoundIds used more than once.</span></li>
 </ul>
 </section>
@@ -166,8 +173,8 @@
 </main>
 <footer class="site">
 <div class="wrap">
-<div><a href="https://github.com/zrob407/studio-bridge">GitHub</a><a href="https://github.com/zrob407/studio-bridge/releases">Releases</a><a href="https://www.npmjs.com/package/@zrob407/studio-bridge">npm</a><a href="license.html">License</a></div>
-<div>Studio Bridge 0.6.13 &middot; by zrob407. Not affiliated with Roblox.</div>
+<div><a href="https://github.com/zrob407/studio-bridge">GitHub</a><a href="https://github.com/zrob407/studio-bridge/releases">Releases</a><a href="https://www.npmjs.com/package/@zrob407/studio-bridge">npm</a><a href="license.html">License</a><a href="privacy.html">Privacy</a></div>
+<div>Studio Bridge 0.6.14 &middot; by zrob407. Not affiliated with Roblox.</div>
 </div>
 </footer>
 </body>

@@ -21,10 +21,19 @@ const NAV = [
   ['pro.html', 'Pro'],
   ['changelog.html', 'Changelog'],
   ['license.html', 'License'],
+  ['privacy.html', 'Privacy'],
 ];
 
 const GITHUB_MARK =
   '<svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
+
+const ANNOUNCE = `<div class="announce" role="region" aria-label="Site announcement">
+<div class="wrap">
+<span class="tag">New in v${version}</span>
+<p>Sharper free tools: script checks flag outdated Luau and pinpoint syntax errors, audio tools understand Roblox's new audio API, and UI checks read flexbox and layouts. <a href="changelog.html#v${version.replace(/\./g, '-')}">See what changed &rarr;</a></p>
+<button class="announce-close" type="button" aria-label="Dismiss announcement">&times;</button>
+</div>
+</div>`;
 
 function page({ file, title, description, body }) {
   const nav = NAV.map(([href, label]) => `<a href="${href}"${href === file ? ' aria-current="page"' : ''}${href === 'pro.html' ? ' class="pro-link"' : ''}>${label}</a>`).join('');
@@ -50,6 +59,7 @@ function page({ file, title, description, body }) {
 <div class="ambient" aria-hidden="true"><div class="orb a"></div><div class="orb b"></div><div class="wash"></div></div>
 <div class="progress" aria-hidden="true"><i></i></div>
 <button class="totop" type="button" aria-label="Back to top">&uarr;</button>
+${ANNOUNCE}
 <header class="site">
 <div class="wrap">
 <a class="brand" href="index.html"><img src="logo-128.png" alt="" width="34" height="34">Studio Bridge <span class="ver">v${version}</span></a>
@@ -61,7 +71,7 @@ ${body}
 </main>
 <footer class="site">
 <div class="wrap">
-<div><a href="${REPO}">GitHub</a><a href="${REPO}/releases">Releases</a><a href="https://www.npmjs.com/package/@zrob407/studio-bridge">npm</a><a href="license.html">License</a></div>
+<div><a href="${REPO}">GitHub</a><a href="${REPO}/releases">Releases</a><a href="https://www.npmjs.com/package/@zrob407/studio-bridge">npm</a><a href="license.html">License</a><a href="privacy.html">Privacy</a></div>
 <div>Studio Bridge ${version} &middot; by zrob407. Not affiliated with Roblox.</div>
 </div>
 </footer>
@@ -518,10 +528,12 @@ const pro = page({
 <section class="tight" data-reveal>
 <h2>What is sent, and what is not</h2>
 <div class="grid">
-<div class="card"><h3>Sent to the license server</h3><p>Your license key, a random device id the program creates, your computer's name (shown as the device label on your Polar purchases page) and your internet address.</p></div>
+<div class="card"><h3>Sent to the license server</h3><p>Your license key, an id for this computer, one-way hashes of a few stable hardware characteristics of this computer, your computer's name (shown as the device label on your Polar purchases page) and your internet address. The raw characteristics never leave your computer.</p></div>
+<div class="card"><h3>Why the hardware hashes</h3><p>They let a license recognise the same computer after an ordinary hardware change, so it does not use up a device slot, and they help spot a key copied onto other computers. They are one-way hashes, not the details themselves.</p></div>
 <div class="card"><h3>Never sent</h3><p>Your places, scripts, file names or anything else you work on.</p></div>
 <div class="card"><h3>Works offline</h3><p>After activating, packs keep working offline for up to three days. They check in again every so often.</p></div>
 </div>
+<p class="note" style="margin-top:18px">Full details are on the <a href="privacy.html">privacy page</a>.</p>
 </section>
 
 <section class="tight" data-reveal>
@@ -656,8 +668,68 @@ const license = page({
 </div>`,
 });
 
+const privacy = page({
+  file: 'privacy.html',
+  title: 'Studio Bridge privacy',
+  description: 'What Studio Bridge and Studio Bridge Pro send and store, why, and what they never collect. The free program has no telemetry; Pro contacts a license server to verify your key.',
+  body: `<div class="wrap">
+<div class="page-hero" data-reveal>
+<p class="eyebrow">Privacy</p>
+<h1>Privacy</h1>
+<p class="lead">The free program collects nothing. Studio Bridge Pro contacts a license server to verify your key and deliver the packs, and this page says exactly what that involves.</p>
+</div>
+
+<section class="tight" data-reveal>
+<div class="grid">
+<div class="card"><h3>The free program</h3><p>Studio Bridge has no telemetry. It listens only on <code>127.0.0.1</code> and never sends your places, scripts or anything about you anywhere. It talks to Roblox Studio on your own machine and, when you ask it to, to Roblox's own Open Cloud API with a key you provide.</p></div>
+<div class="card pro"><h3>Studio Bridge Pro</h3><p>Pro packs contact the Studio Bridge license server to verify your key and download the pack code. That is the only part of Studio Bridge that talks to a server of ours, and only after you activate a key.</p></div>
+</div>
+</section>
+
+<section class="tight" data-reveal>
+<h2>What Pro sends to the license server</h2>
+<ul class="plain">
+<li>Your license key.</li>
+<li>An id for this computer.</li>
+<li>One-way hashes ("markers") derived from a few stable hardware characteristics of this computer. The characteristics are hashed on your computer; the raw values are never sent.</li>
+<li>Your computer's name, shown as the device label on your Polar purchases page so you can tell your devices apart.</li>
+<li>Your internet (IP) address, as with any web request.</li>
+</ul>
+</section>
+
+<section class="tight" data-reveal>
+<h2>What the server stores, and why</h2>
+<ul class="plain">
+<li>A one-way hash of your key and of the computer id, plus the hardware markers, so a license can recognise the same computer after an ordinary hardware change (so it does not use up one of your device slots) and spot a key copied onto other computers.</li>
+<li>The Polar activation id for each device, so a device slot can be freed.</li>
+<li>A short-lived record of which networks a key was used from, to catch a key being shared widely.</li>
+<li>A count of failed attempts per hashed network and computer, to stop someone guessing keys.</li>
+</ul>
+<p style="color:var(--dim)">Records are kept only as long as needed: failed-attempt counts expire within 7 days, device and marker records within 60 days, and any lockout within 30 days.</p>
+</section>
+
+<section class="tight" data-reveal>
+<h2>Never collected</h2>
+<p>Your Roblox places, scripts, file names, or anything else you build or work on. None of it is ever sent to the license server.</p>
+</section>
+
+<section class="tight" data-reveal>
+<h2>Who else is involved</h2>
+<div class="grid">
+<div class="card"><h3>Polar</h3><p>Polar is the seller of record for licenses and handles checkout, your purchases page and refunds. Your key is verified with Polar. See Polar's own privacy terms for how it handles payment and account data.</p></div>
+<div class="card"><h3>Cloudflare</h3><p>The license server runs on Cloudflare, which processes the request (including your IP address) to deliver it. It does not run on your places or your work.</p></div>
+</div>
+</section>
+
+<section class="tight" data-reveal>
+<h2>Your choices</h2>
+<p>Run <code>studio-bridge pro remove</code> to take a license off a computer and free its device slot. If you never activate Pro, nothing is ever sent to the license server. The privacy terms are also part of the <a href="${REPO}/blob/main/PRO-LICENSE.txt">Pro license</a>; questions go to the support email on your purchase receipt.</p>
+</section>
+</div>`,
+});
+
 fs.mkdirSync(docs, { recursive: true });
-for (const [name, html] of [['index.html', index], ['install.html', install], ['tools.html', tools], ['compare.html', compare], ['pro.html', pro], ['changelog.html', changelog], ['license.html', license]]) fs.writeFileSync(path.join(docs, name), html);
+for (const [name, html] of [['index.html', index], ['install.html', install], ['tools.html', tools], ['compare.html', compare], ['pro.html', pro], ['changelog.html', changelog], ['license.html', license], ['privacy.html', privacy]]) fs.writeFileSync(path.join(docs, name), html);
 for (const asset of ['logo.png', 'logo-128.png', 'product-pro.png', 'social-preview.png']) fs.copyFileSync(path.join(root, 'assets', asset), path.join(docs, asset));
 fs.writeFileSync(path.join(docs, '.nojekyll'), '');
 console.log('written', fs.readdirSync(docs).join(', '));

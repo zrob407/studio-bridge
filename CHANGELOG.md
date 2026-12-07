@@ -2,6 +2,13 @@
 
 All notable changes to Studio Bridge. Newest first. Versions that were tagged but never published as a release are folded into the next one.
 
+## 0.6.14 - 2026-12-06
+
+- The free tools got deeper, not more numerous: these are improvements inside the tools you already have, brought up to date with the newest Roblox Studio APIs.
+- `script_validate` now checks a whole subtree at once (pass a `root`), reports syntax errors with the line number and the offending line, and warns about outdated Luau patterns such as `wait`, `spawn`, `delay`, body movers, `:Remove()`, `Humanoid:LoadAnimation` and `tick()`, suggesting the modern replacement for each. Warnings are on by default and can be turned off.
+- `audio_manage` and `audio_report` understand Roblox's new audio API. `audio_manage` can create `AudioPlayer` and the other audio objects, connect them with `Wire`, and build a working 2D or 3D audio graph (player → fader → output, or an emitter at a part) in one call. `audio_report` audits the graph for players with no asset, outputs that are not wired up, emitters with no input and duplicate assets.
+- `ui_check` and `ui_responsive_check` are now layout-aware: they understand `UIListLayout`, `UIGridLayout` and `UIPageLayout` so they no longer flag laid-out or paged elements as overlapping or off-screen, they read flexbox (`UIFlexItem`), and they warn when `TextScaled` is used without a `UITextSizeConstraint`.
+
 ## 0.6.13 - 2026-11-02
 
 - macOS is now supported, though it has not been tested on a real Mac yet. `install` writes the plugin to both places Studio for Mac may read it from, and your data lives in `~/Library/Application Support/StudioBridge`.

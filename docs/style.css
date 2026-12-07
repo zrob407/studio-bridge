@@ -161,6 +161,70 @@ footer.site {
   transform: none;
 }
 
+.announce {
+  position: relative;
+  z-index: 40;
+  background: linear-gradient(90deg, rgba(79, 216, 255, 0.14), rgba(47, 183, 224, 0.08));
+  border-bottom: 1px solid var(--line-accent);
+}
+
+.announce .wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+}
+
+.announce .tag {
+  flex: none;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--on-accent);
+  background: var(--accent);
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.announce p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.announce a {
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.announce-close {
+  flex: none;
+  margin-left: auto;
+  background: none;
+  border: 0;
+  color: var(--dim);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 6px;
+}
+
+.announce-close:hover {
+  color: var(--text);
+}
+
+@media (max-width: 640px) {
+  .announce .wrap {
+    align-items: flex-start;
+  }
+  .announce p {
+    font-size: 0.82rem;
+  }
+}
+
 header.site {
   position: sticky;
   top: 0;
