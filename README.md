@@ -50,7 +50,7 @@ Studio Bridge exposes seventy-nine tools, listed under Tools below. Roblox's own
 
 - **It does not time out and force a Studio restart.** Every command has a deadline and can be cancelled, results survive a reconnect, and the plugin reloads itself when it changes.
 - **Fewer calls and tokens.** `batch` runs up to 50 edits in one call, the server instructions are a few hundred characters, and tool groups keep the tool list small.
-- **It is easy to trust.** It listens only on `127.0.0.1`, needs a secret on every request, verifies the plugin's signature, collects no telemetry, and ships with build provenance.
+- **It is easy to trust.** It listens only on `127.0.0.1`, needs a secret on every request, verifies the plugin's signature, collects no telemetry in the free program (Pro contacts a license server to verify your key, see Privacy), and ships with build provenance.
 - **Free for commercial games.** See License.
 
 ## Recently added
@@ -236,7 +236,7 @@ Lifetime licenses include every pack added later, and existing licenses pick up 
 To unlock Pro, open the **Pro** tab in the Studio Bridge window, paste your license key and press **Activate**. Or run `studio-bridge pro activate` (it asks for the key with the typing hidden; `--key-file` and the `STUDIO_BRIDGE_PRO_KEY` variable also work). `studio-bridge pro status` shows what is installed and `studio-bridge pro remove` takes the license off this computer and frees its device slot.
 
 What happens when you activate:
-- The key is sent to the Studio Bridge license server, together with a random device id and this computer's name. Your places, scripts and files are never sent.
+- The key is sent to the Studio Bridge license server, together with a random device id, one-way hashes of a few stable hardware characteristics of this computer (the raw values never leave your computer), this computer's name, and your IP address (visible to any server you contact). Your places, scripts and files are never sent.
 - The server checks the key and returns the pack launchers. The program verifies each launcher's digital signature against a public key built into it before installing anything, so a launcher that was changed or signed by someone else is refused.
 - The key is saved in the `packs` folder of the Studio Bridge data folder, in `license.key`. The paid code itself is downloaded the first time you use a Pro tool, and is kept encrypted on disk.
 - A key works on up to three devices at a time. Repeated wrong keys pause that device and network for a while.
@@ -268,7 +268,7 @@ This tool lets an AI assistant run arbitrary Luau inside your Studio, which is i
 
 - The bridge listens only on `127.0.0.1`, rejects requests with a foreign `Host` header, and requires the random secret in `token.txt` on every request. The secret is created on install and never leaves your machine.
 - The plugin loader only runs plugin source whose HMAC-SHA256 signature, keyed by that secret, matches. A different program that took over the port could not make Studio run its code without the secret.
-- Nothing is sent anywhere except what you ask for: Roblox Open Cloud uploads (using a key you create), the public Roblox economy API for `asset_audit`, the public Creator Store search and economy details for `asset_search`, and the public documentation pages on create.roblox.com for `roblox_docs`. `generate_model` sends your prompt to Roblox's generation service through Studio.
+- The only request the free program makes on its own is the once-a-day update check to GitHub's releases API; turn it off with `studio-bridge settings check-updates off`. Everything else it sends goes only where you ask: Roblox Open Cloud uploads (using a key you create), the public Roblox economy API for `asset_audit`, the public Creator Store search and economy details for `asset_search`, and the public documentation pages on create.roblox.com for `roblox_docs`. `generate_model` sends your prompt to Roblox's generation service through Studio. Studio Bridge Pro, if you activate it, contacts the license server to verify your key and deliver the packs (see Privacy).
 - The Open Cloud key is read from `%USERPROFILE%\.roblox-key.txt` or `ROBLOX_API_KEY` and is never printed. Give it only the permissions you need and revoke it when you are done.
 - `import_rbxm` and `script_scan` flag risky code (require by id, loadstring, LoadAsset, obfuscation, HTTP, teleports, kicks, DataStore) before it enters a place.
 - Playtests run the game for real. A game that touches live services can have real effects.
@@ -277,7 +277,9 @@ Report vulnerabilities privately through the repository's security advisory page
 
 ## Privacy
 
-The project collects no telemetry and has no accounts. Apart from `asset_search` and the audit, which only run when you ask, the one request it makes on its own is the once-a-day update check to GitHub's public releases API (your IP address is visible to GitHub, as with any request); turn it off with `studio-bridge settings check-updates off`. Files it writes stay on your computer: `token.txt`, upload and owner caches, and exported files under `exports\`. Do not commit or share those; the provided `.gitignore` excludes them.
+The free program collects no telemetry and has no accounts. Apart from `asset_search`, the audit and the other Roblox lookups, which only run when you ask, the one request it makes on its own is the once-a-day update check to GitHub's public releases API (your IP address is visible to GitHub, as with any request); turn it off with `studio-bridge settings check-updates off`. Files it writes stay on your computer: `token.txt`, upload and owner caches, and exported files under `exports\`. Do not commit or share those; the provided `.gitignore` excludes them.
+
+Studio Bridge Pro is different. If you activate a license, the packs contact the Studio Bridge license server to verify your key and download the pack code, sending your key, a device id, one-way hashes of a few stable hardware characteristics, this computer's name and your IP address; your places, scripts and files are never sent. Buying Pro also means a Polar account and purchases page, since Polar is the seller of record. See [PRO-LICENSE.txt](PRO-LICENSE.txt) section 9 for the full details.
 
 ## Verifying a download
 

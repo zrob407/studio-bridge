@@ -119,7 +119,7 @@ const index = page({
 <div class="log" data-log aria-label="Example tool calls"><div><span class="p">&gt; </span>batch  12 edits, one undo step<span class="ok">  ok</span></div></div>
 <div class="meter" style="--fill:25%"><div class="row"><span>CORE TOOLS &middot; 28</span><em>about 5,700 tokens</em></div><div class="track"><i data-fill="25"></i></div></div>
 <div class="meter gold" style="--fill:100%"><div class="row"><span>ALL TOOLS &middot; ${TOOLS}</span><em>about 23,000 tokens</em></div><div class="track"><i data-fill="100"></i></div></div>
-<div class="foot"><span>127.0.0.1 only</span><span>no telemetry</span></div>
+<div class="foot"><span>127.0.0.1 only</span><span>no telemetry (free)</span></div>
 </div>
 </div>
 </div>
@@ -212,12 +212,12 @@ const index = page({
 <div class="section-head" data-reveal>
 <p class="eyebrow">Local by design</p>
 <h2>Easy to trust</h2>
-<p>The bridge runs on your computer and talks only to your own Studio.</p>
+<p>The free program runs on your computer and talks only to your own Studio.</p>
 </div>
 <div class="grid" data-reveal>
 <div class="card"><h3>127.0.0.1 only</h3><p>It listens only on your own machine and needs a secret on every request.</p></div>
 <div class="card"><h3>Signed plugin</h3><p>The plugin's signature is verified, and releases ship with build provenance.</p></div>
-<div class="card"><h3>No telemetry</h3><p>Nothing about you or your places is collected.</p></div>
+<div class="card"><h3>No telemetry</h3><p>The free program collects nothing about you or your places. Pro contacts a license server only to verify your key.</p></div>
 <div class="card"><h3>No forced restarts</h3><p>Every command has a deadline and can be cancelled, and results survive a reconnect.</p></div>
 </div>
 </div>
@@ -408,7 +408,7 @@ const COMPARE_ROWS = [
   ['Status', `Under active development, version ${version}`, 'Part of Roblox Studio', 'Active: 342 commits and 70 GitHub stars. The author calls it a work in progress','Archived by its owner on June 6, 2026; it points to a fork', 'Not stated'],
   ['Plugin', 'Source is in the repository; the signature is verified', 'No separate plugin; built into Studio', 'Repository is public and the author says the source is on GitHub. The license is not called open source','Not stated', 'Compiled and obfuscated; its README says the plugin source is private'],
   ['Platforms', 'Windows, and Linux through Wine with Vinegar or Grapejuice', 'Windows and macOS setup shown in the docs', 'Windows 10+ and macOS 12+ in its requirements; Linux is not listed','Not stated for macOS or Linux', 'Only Windows paths shown'],
-  ['Local security', '127.0.0.1 only, a secret on every request, signed plugin, no telemetry', 'Docs advise connecting only clients you trust', 'Localhost only and rate limited. Authentication not stated. Anonymous Google Analytics telemetry, which can be turned off','README says it works "locally and safely"; authentication not described', 'Authentication not described'],
+  ['Local security', '127.0.0.1 only, a secret on every request, signed plugin, no telemetry in the free program (Pro contacts a license server to verify your key)', 'Docs advise connecting only clients you trust', 'Localhost only and rate limited. Authentication not stated. Anonymous Google Analytics telemetry, which can be turned off','README says it works "locally and safely"; authentication not described', 'Authentication not described'],
   ['License', `Source-available. All ${TOOLS} tools are free, including for commercial games. Optional paid Pro packs add snapshots and diffs, QA playtests, a place audit, a dead-code finder and localization`, 'Not stated on the docs page', 'Its own license: Basic is free; Pro needs a paid license and includes bidirectional sync, UI Studio, bulk operations, terrain, spatial analysis, and audio and animation control','MIT', 'MIT (repository page)'],
 ];
 
@@ -462,7 +462,7 @@ ${compareTable}
 <div class="faq">
 <details><summary>Is Studio Bridge free?</summary><p>Yes. All ${TOOLS} tools are free, including for commercial games. <a href="pro.html">Pro</a> is an optional paid add-on with extra packs.</p></details>
 <details><summary>Does it work with my AI tool?</summary><p>It speaks standard MCP, so any MCP-ready AI tool can use it. Claude Code is the one it is tested with, and <code>studio-bridge install</code> registers it for you.</p></details>
-<details><summary>Does it send my places anywhere?</summary><p>No. The bridge listens only on 127.0.0.1 and collects no telemetry. Tools that reach Roblox, such as asset upload and publishing, run only when you ask your AI to use them.</p></details>
+<details><summary>Does it send my places anywhere?</summary><p>No. The bridge listens only on 127.0.0.1 and the free program collects no telemetry. Tools that reach Roblox, such as asset upload and publishing, run only when you ask your AI to use them. Studio Bridge Pro, if you activate it, contacts a license server to verify your key, never your places or work (see the <a href="privacy.html">privacy page</a>).</p></details>
 <details><summary>Can I use it with the built-in Roblox server?</summary><p>Yes, they are separate MCP servers, so you can connect both and let your AI use whichever tool suits the job.</p></details>
 <details><summary>How do I get it?</summary><p>Follow the <a href="install.html">install guide</a>. It takes two commands.</p></details>
 </div>
@@ -681,7 +681,7 @@ const privacy = page({
 
 <section class="tight" data-reveal>
 <div class="grid">
-<div class="card"><h3>The free program</h3><p>Studio Bridge has no telemetry. It listens only on <code>127.0.0.1</code> and never sends your places, scripts or anything about you anywhere. It talks to Roblox Studio on your own machine and, when you ask it to, to Roblox's own Open Cloud API with a key you provide.</p></div>
+<div class="card"><h3>The free program</h3><p>The free program has no telemetry and no accounts. It listens only on <code>127.0.0.1</code> and never sends your places or scripts to us. It talks to Roblox Studio on your own machine; on its own it checks GitHub's releases API once a day for an update (you can turn that off); and when you ask it to, it reaches Roblox's Open Cloud API with a key you provide, the public Roblox economy and Creator Store APIs for audits and asset search, and the Roblox documentation on create.roblox.com.</p></div>
 <div class="card pro"><h3>Studio Bridge Pro</h3><p>Pro packs contact the Studio Bridge license server to verify your key and download the pack code. That is the only part of Studio Bridge that talks to a server of ours, and only after you activate a key.</p></div>
 </div>
 </section>
