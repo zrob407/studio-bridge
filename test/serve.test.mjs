@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline';
@@ -14,6 +15,10 @@ const command = target ? [path.resolve(target), 'serve'] : [process.execPath, pa
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-bridge-serve-'));
 const token = crypto.randomBytes(32).toString('hex');
 const port = 3990;
+const pluginsFolder = path.join(home, 'Roblox', 'Plugins');
+fs.mkdirSync(pluginsFolder, { recursive: true });
+const oldLoader = `local URL = "http://127.0.0.1:${port}"\nlocal TOKEN = "${token}"\n`;
+fs.writeFileSync(path.join(pluginsFolder, 'Studio Bridge.rbxmx'), oldLoader);
 const server = spawn(command[0], command.slice(1), {
   env: { ...process.env, STUDIO_BRIDGE_HOME: home, STUDIO_BRIDGE_PLUGINS_DIR: path.join(home, 'Roblox', 'Plugins'), STUDIO_BRIDGE_TOKEN: token, STUDIO_BRIDGE_PORT: String(port), STUDIO_BRIDGE_NO_BROWSER: '1' },
   stdio: ['pipe', 'pipe', 'ignore'],
@@ -47,6 +52,17 @@ const check = (name, condition, detail = '') => {
 };
 
 await sleep(800);
+const repaired = fs.readFileSync(path.join(pluginsFolder, 'Studio Bridge.rbxmx'), 'utf8');
+check('an installed loader with the old address is moved to localhost', repaired.includes(`local URL = "http://localhost:${port}"`) && !repaired.includes('127.0.0.1'));
+const overIpv6 = await new Promise((resolve) => {
+  const request = http.request({ host: '::1', port, path: '/plugin', method: 'POST', headers: { Host: `localhost:${port}`, 'Content-Type': 'application/json', 'X-Bridge-Token': token } }, (response) => {
+    response.resume();
+    response.on('end', () => resolve(response.statusCode));
+  });
+  request.on('error', (err) => resolve(err.code));
+  request.end(JSON.stringify({ role: 'edit' }));
+});
+check('the bridge also answers on [::1], where localhost resolves first', overIpv6 === 200, String(overIpv6));
 const initialized = await rpc('initialize', {});
 check('serve answers the MCP handshake', initialized.result && initialized.result.capabilities.tools.listChanged === true);
 

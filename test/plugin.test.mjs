@@ -34,7 +34,7 @@ check('plugin request by GET is refused', got.status === 405, `status ${got.stat
 
 const first = await (await ask({ role: 'edit' })).json();
 check('response carries version, source and signature', typeof first.version === 'string' && typeof first.source === 'string' && typeof first.signature === 'string');
-check('placeholders are filled in', !first.source.includes('__PORT__') && !first.source.includes('__TOKEN__') && first.source.includes(token) && first.source.includes(`127.0.0.1:${port}`));
+check('placeholders are filled in', !first.source.includes('__PORT__') && !first.source.includes('__TOKEN__') && first.source.includes(token) && first.source.includes(`localhost:${port}`));
 const expected = crypto.createHmac('sha256', token).update(first.source).digest('hex');
 check('signature is the HMAC-SHA256 of the source keyed by the token', first.signature === expected);
 check('source is the current plugin template', first.source.includes('local function runSocketSession') && first.source.includes('return {stop = stop, busy = busy}'));

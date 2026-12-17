@@ -15,7 +15,7 @@ import { appDir, assetExists, assetFile, isPackaged, readAsset, assetOnDisk } fr
 import { checkLicense, TAMPER_MESSAGE } from './checks.mjs';
 import { applyRelease, checkForUpdate, currentVersion, isNewer, latestUpdate, loadSettings, saveSettings, updateMode } from './updater.mjs';
 import { acceptWebSocket } from './ws.mjs';
-import { describeHolder, findHyprWindow, findMacWindow, hyprGrimArgs, isHyprland, isMac, isWindows, MAC_WINDOW_SCRIPT, macCaptureArgs, parsePixelWidth, portHolder, portHolderHint, unsupportedTools } from './platform.mjs';
+import { describeHolder, findHyprWindow, pluginsDirs, findMacWindow, hyprGrimArgs, isHyprland, isMac, isWindows, MAC_WINDOW_SCRIPT, macCaptureArgs, parsePixelWidth, portHolder, portHolderHint, unsupportedTools } from './platform.mjs';
 import { authorize as authorizePack, loadPacks, packsDir, serverTool } from './packs.mjs';
 import { activate as proActivate, openPurchasePage, remove as proRemove, status as proStatus } from './pro.mjs';
 
@@ -93,7 +93,7 @@ function describeStudio(studio) {
 
 function pickStudio(selector) {
   const active = activeStudios();
-  if (active.length === 0) return { error: 'No Studio window is connected. Open Studio with the bridge plugin installed and allow localhost HTTP when prompted.' };
+  if (active.length === 0) return { error: 'No Studio window is connected. Open Studio with the bridge plugin installed and allow localhost HTTP when prompted. If Studio was updated, restart it so it loads the updated plugin.' };
   const tokens = selector === undefined || selector === null ? [] : String(selector).toLowerCase().split(/\s+/).filter(Boolean);
   if (tokens.length === 0) {
     const editWindows = active.filter((s) => s.role === 'edit');
@@ -540,8 +540,48 @@ function licenseWatchdog() {
   for (const studio of studios.values()) if (studio.socket) studio.socket.close(1008);
 }
 
+const server6 = http.createServer((req, res) => server.emit('request', req, res));
+server6.on('upgrade', (req, socket, head) => server.emit('upgrade', req, socket, head));
+let ipv6Attempts = 0;
+server6.on('error', (err) => {
+  if (err.code === 'EADDRINUSE' && ipv6Attempts < 10) {
+    ipv6Attempts++;
+    setTimeout(() => server6.listen(PORT, '::1'), 500);
+    return;
+  }
+  log(`[studio-bridge] could not also listen on [::1]:${PORT} (${err.code || err.message}), so Studio reaches the bridge through 127.0.0.1 only`);
+});
+
+function repairInstalledPlugin() {
+  let folders;
+  try {
+    folders = pluginsDirs();
+  } catch {
+    return;
+  }
+  const oldUrl = `local URL = "http://127.0.0.1:${PORT}"`;
+  for (const folder of folders) {
+    const file = path.join(folder, 'Studio Bridge.rbxmx');
+    let text;
+    try {
+      text = fs.readFileSync(file, 'utf8');
+    } catch {
+      continue;
+    }
+    if (!text.includes(oldUrl) || !text.includes(`local TOKEN = "${token}"`)) continue;
+    try {
+      fs.writeFileSync(file, text.replace(oldUrl, `local URL = "http://localhost:${PORT}"`));
+      log(`[studio-bridge] updated the Studio plugin in ${folder} so current Studio versions can reach the bridge. Restart Studio to load it.`);
+    } catch (err) {
+      log(`[studio-bridge] could not update the Studio plugin in ${folder}: ${err.message}. Run install again.`);
+    }
+  }
+}
+
 server.on('listening', () => {
   log(`[studio-bridge] listening on 127.0.0.1:${PORT}`);
+  server6.listen(PORT, '::1');
+  repairInstalledPlugin();
   licenseWatchdog();
   setInterval(licenseWatchdog, 10000).unref();
   runUpdateWatcher();
@@ -1578,5 +1618,6 @@ rl.on('line', (line) => {
 });
 rl.on('close', () => {
   server.close();
+  server6.close();
   process.exit(0);
 });

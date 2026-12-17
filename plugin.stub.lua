@@ -3,7 +3,7 @@ local RunService = game:GetService("RunService")
 
 local ROLE = if not RunService:IsRunning() then "edit" elseif RunService:IsServer() then "server" else "client"
 
-local URL = "http://127.0.0.1:__PORT__"
+local URL = "http://localhost:__PORT__"
 local TOKEN = "__TOKEN__"
 local CLIENT_ID = HttpService:GenerateGUID(false)
 local RETRY_SECONDS = 3

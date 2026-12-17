@@ -42,7 +42,7 @@ check('install writes the plugin under its new name', fs.existsSync(pluginPath))
 check('install removes the old plugin file', !fs.existsSync(path.join(pluginsDir, 'ClaudeStudioBridge.rbxmx')));
 const token = fs.readFileSync(path.join(home, 'token.txt'), 'utf8').trim();
 const loader = fs.readFileSync(pluginPath, 'utf8');
-check('the plugin is the loader with the token and port filled in', loader.includes('hmacSha256Hex') && loader.includes(token) && loader.includes('127.0.0.1:3991') && !loader.includes('__TOKEN__') && !loader.includes('__PORT__'));
+check('the plugin is the loader with the token and port filled in', loader.includes('hmacSha256Hex') && loader.includes(token) && loader.includes('localhost:3991') && !loader.includes('__TOKEN__') && !loader.includes('__PORT__'));
 check('the plugin is named Studio Bridge', loader.includes('<string name="Name">Studio Bridge</string>'));
 
 const second = run('install', '--no-register');

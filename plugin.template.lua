@@ -31,7 +31,7 @@ local ROLE = if not RunService:IsRunning() then "edit" elseif RunService:IsServe
 print("[Studio Bridge:" .. ROLE .. "] plugin " .. tostring(context.version or "standalone") .. " loaded")
 
 -- The bridge address and secret. The server fills these in when it serves the file, and leaves the token empty for the client role, which never talks to the bridge itself (it receives commands through the relay below).
-local URL = "http://127.0.0.1:__PORT__"
+local URL = "http://localhost:__PORT__"
 local TOKEN = "__TOKEN__"
 local CLIENT_ID = context.clientId or HttpService:GenerateGUID(false)
 -- Limits and timings (seconds unless noted).

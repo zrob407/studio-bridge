@@ -50,7 +50,7 @@ Studio Bridge exposes seventy-nine tools, listed under Tools below. Roblox's own
 
 - **It does not time out and force a Studio restart.** Every command has a deadline and can be cancelled, results survive a reconnect, and the plugin reloads itself when it changes.
 - **Fewer calls and tokens.** `batch` runs up to 50 edits in one call, the server instructions are a few hundred characters, and tool groups keep the tool list small.
-- **It is easy to trust.** It listens only on `127.0.0.1`, needs a secret on every request, verifies the plugin's signature, collects no telemetry in the free program (Pro contacts a license server to verify your key, see Privacy), and ships with build provenance.
+- **It is easy to trust.** It listens only on your own machine (`127.0.0.1` and `::1`), needs a secret on every request, verifies the plugin's signature, collects no telemetry in the free program (Pro contacts a license server to verify your key, see Privacy), and ships with build provenance.
 - **Free for commercial games.** See License.
 
 ## Recently added
@@ -107,7 +107,7 @@ Every download is checked against the `SHA256SUMS.txt` published with the releas
 
 ## Pieces
 
-- `server.mjs` is the MCP server (no dependencies, Node 22). It also runs a bridge on `127.0.0.1:3010` that the Studio plugin talks to, over a WebSocket (`/ws`, with acknowledgements and result replay after a reconnect) with HTTP long-polling as an automatic fallback. Every connection needs the secret in `token.txt`, and browser origins are refused.
+- `server.mjs` is the MCP server (no dependencies, Node 22). It also runs a bridge on `localhost:3010` (`127.0.0.1` and `::1`) that the Studio plugin talks to, over a WebSocket (`/ws`, with acknowledgements and result replay after a reconnect) with HTTP long-polling as an automatic fallback. Every connection needs the secret in `token.txt`, and browser origins are refused.
 - `plugin.stub.lua` is the small loader that `node install.mjs` fills in with the token and writes to `%LOCALAPPDATA%\Roblox\Plugins\Studio Bridge.rbxmx`. On start it asks the running bridge for `plugin.template.lua` (the real plugin), checks the source's HMAC-SHA256 signature (keyed by your token) and refuses to run anything that fails the check. While Studio is in edit mode it re-checks every 10 seconds and reloads the plugin when the file changes and no command is running, so plugin changes need no Studio restart. Restart Studio once after the first install. In Studio: Plugins > Manage Plugins, allow HTTP requests (and Script Injection) for Studio Bridge.
 - `install --standalone` writes the full plugin instead of the loader, for people who do not want Studio to load code from the bridge. It does not update itself.
 - `tools.json` lists every tool (name, description, input schema) plus a small `meta` section. The server watches it and tells the client the tool list changed, so edits show up without restarting the server; clients that ignore the notification pick them up on the next `/mcp` reconnect.
@@ -150,7 +150,7 @@ Differences from Windows:
 
 ## Linux
 
-Roblox has no native Linux Studio, so this setup is for Studio running under Wine through [Vinegar](https://github.com/vinegarhq/vinegar) or Grapejuice. The bridge itself and Claude Code run natively on Linux; Studio reaches the bridge on `127.0.0.1` because Wine shares the host network.
+Roblox has no native Linux Studio, so this setup is for Studio running under Wine through [Vinegar](https://github.com/vinegarhq/vinegar) or Grapejuice. The bridge itself and Claude Code run natively on Linux; Studio reaches the bridge on `localhost` because Wine shares the host network.
 
 1. Install Node 22 or newer, then `npm install -g @zrob407/studio-bridge` and `studio-bridge install`.
 2. `install` finds where Studio reads plugins. With Vinegar (native or Flatpak) Studio's Local AppData is `~/.local/share/vinegar/appdata` (Flatpak: `~/.var/app/org.vinegarhq.Vinegar/data/vinegar/appdata`), so the plugin goes into `appdata/Roblox/Plugins`. Reports disagree on whether some Vinegar setups read the Wine prefix instead, so the plugin is also written to `drive_c/users/<user>/AppData/Local/Roblox/Plugins` inside the prefix when one exists; Studio reads only one of them, so it never loads twice. Grapejuice, `$WINEPREFIX` and `~/.wine` use the prefix folder. If yours is somewhere else, run it with `STUDIO_BRIDGE_PLUGINS_DIR` set to that `Plugins` folder. Studio only loads plugins at startup, so restart it afterwards.
@@ -266,7 +266,7 @@ Create `%USERPROFILE%\.roblox-key.txt` in your own terminal (no angle brackets):
 
 This tool lets an AI assistant run arbitrary Luau inside your Studio, which is its purpose. Treat it like giving that assistant a console.
 
-- The bridge listens only on `127.0.0.1`, rejects requests with a foreign `Host` header, and requires the random secret in `token.txt` on every request. The secret is created on install and never leaves your machine.
+- The bridge listens only on `127.0.0.1` and `::1` (this machine), rejects requests with a foreign `Host` header, and requires the random secret in `token.txt` on every request. The secret is created on install and never leaves your machine.
 - The plugin loader only runs plugin source whose HMAC-SHA256 signature, keyed by that secret, matches. A different program that took over the port could not make Studio run its code without the secret.
 - The only request the free program makes on its own is the once-a-day update check to GitHub's releases API; turn it off with `studio-bridge settings check-updates off`. Everything else it sends goes only where you ask: Roblox Open Cloud uploads (using a key you create), the public Roblox economy API for `asset_audit`, the public Creator Store search and economy details for `asset_search`, and the public documentation pages on create.roblox.com for `roblox_docs`. `generate_model` sends your prompt to Roblox's generation service through Studio. Studio Bridge Pro, if you activate it, contacts the license server to verify your key and deliver the packs (see Privacy).
 - The Open Cloud key is read from `%USERPROFILE%\.roblox-key.txt` or `ROBLOX_API_KEY` and is never printed. Give it only the permissions you need and revoke it when you are done.

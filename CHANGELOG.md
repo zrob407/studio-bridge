@@ -2,6 +2,11 @@
 
 All notable changes to Studio Bridge. Newest first. Versions that were tagged but never published as a release are folded into the next one.
 
+## 0.6.15 - 2026-12-17
+
+- Fixed: Studio Bridge stopped connecting after the Roblox Studio 0.751 update, and its button disappeared. Studio now refuses plugin requests to `127.0.0.1`, so the plugin talks to the bridge through `localhost` instead, and the bridge listens on both `127.0.0.1` and `::1`.
+- When the bridge starts, it updates an already installed Studio Bridge plugin to the new address, so you do not need to run `install` again. Restart Studio once afterwards so it loads the updated plugin.
+
 ## 0.6.14 - 2026-12-06
 
 - The free tools got deeper, not more numerous: these are improvements inside the tools you already have, brought up to date with the newest Roblox Studio APIs.
